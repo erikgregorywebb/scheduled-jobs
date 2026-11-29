@@ -111,15 +111,6 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python jobs/travel-advisories.py
 
-      - name: run byu-calendar-events
-        id: byu-calendar-events
-        if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',byu-calendar-events,') }}
-        timeout-minutes: 10 # one request most of the year, ~3 in the fall semester (10s apart)
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: python jobs/byu-calendar-events.py
-
       - name: record this run
         if: ${{ always() }}
         timeout-minutes: 3

@@ -1,4 +1,4 @@
-"""One-off backfill of past BYU calendar events, for jobs/byu-calendar-events.py.
+"""One-off backfill of past BYU calendar events, for archive/byu-calendar-events.py.
 
 The daily job snapshots the next 120 days. The API also still serves past
 events (from 2017; it returned none for 2016), so this fetches them month by
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'jobs'))
-spec = importlib.util.spec_from_file_location('byu_calendar_events', ROOT / 'jobs' / 'byu-calendar-events.py')
+spec = importlib.util.spec_from_file_location('byu_calendar_events', ROOT / 'archive' / 'byu-calendar-events.py')
 job = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(job)
 

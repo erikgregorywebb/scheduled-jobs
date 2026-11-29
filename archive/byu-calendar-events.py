@@ -1,5 +1,11 @@
 """Upcoming events on the BYU calendar (calendar.byu.edu), next 120 days.
 
+Paused 2026-11-29, before its first scheduled run: calendar.byu.edu answers
+GitHub Actions runners with 403 Forbidden (with a bot or a browser
+User-Agent), while serving other hosts. To schedule it again, move it back to
+jobs/ and its entry in jobs.yml from `inactive` to `jobs` (stem
+byu/byu-calendar-events-, workflow job_3, Daily).
+
 The Events API (https://calendar.byu.edu/events-api) only serves the calendar
 as it stands now, so each daily snapshot records events being added, moved,
 re-priced or dropped. tools/byu-calendar-backfill.py uses the same functions

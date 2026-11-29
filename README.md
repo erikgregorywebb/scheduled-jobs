@@ -43,7 +43,6 @@ Scheduled by the GitHub Actions workflow in the Workflow column (see `jobs.yml`)
 | `ksl-rentals.py` | Python | Daily | Scrapes [KSL's](https://homes.ksl.com/rent/search) rental unit listings in Utah County, dumps to S3. | `job_3` |
 | `hacker-news.py` | Python | Daily | Scrapes the first ten pages of YC's [Hacker News](https://news.ycombinator.com/news?p=1), dumps to S3. | `job_3` |
 | `travel-advisories.py` | Python | Daily | Collects the US State Department's [travel advisories](https://travel.state.gov/_res/rss/TAsTWs.xml) from its official RSS feed, dumps to S3. | `job_3` |
-| `byu-calendar-events.py` | Python | Daily | Snapshots the next 120 days of events on the [BYU calendar](https://calendar.byu.edu/) from its [Events API](https://calendar.byu.edu/events-api): title, short description, category, start and end (Mountain time), location, prices and tickets, tags and departments, dumps to S3 under `byu/`. Past events from 2017 were backfilled once by `tools/byu-calendar-backfill.py` into `byu/backfill/`. | `job_3` |
 | `pinal-county-parcels.py` | Python | Daily | Scrapes parcel details from the Pinal County, Arizona parcel search, dumps to S3. | `job_4` |
 | `open-meteo-weather-hourly.py` | Python | Hourly | Collects current weather conditions for Scarsdale, NY from [Open-Meteo](https://open-meteo.com/), dumps to S3. | `job_5` |
 | `citibike-station-status.py` | Python | Hourly | Snapshots bikes and docks available at every Citi Bike station from the public [GBFS feed](https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json), with station name, location, and capacity, dumps to S3. | `job_5` |
@@ -63,6 +62,7 @@ Not scheduled; kept in `archive/` for reference.
 
 | Name | Type | Description |
 | --- | --- | --- |
+| `archive/byu-calendar-events.py` | Python | Snapshotted the next 120 days of events on the [BYU calendar](https://calendar.byu.edu/) from its [Events API](https://calendar.byu.edu/events-api). Paused 2026-11-29 before its first scheduled run: calendar.byu.edu answers GitHub's runners with 403, whatever the User-Agent. Past events from 2017 were backfilled once by `tools/byu-calendar-backfill.py` into `byu/backfill/`. |
 | `archive/spotify-playlist-history.py` | Python | Scrapes track list for Spotify's [Rap Cavier](https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd?si=8f0f87a0d4e04e0f) playlist, dumps to S3. |
 | `archive/gila-buttes-parcels.r` | R | Scrapes details for ~280 parcels in the Gila Buttes subdivision in Casa Grande, Arizona, dumps to S3. |
 
