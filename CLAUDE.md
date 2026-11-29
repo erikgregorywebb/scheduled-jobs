@@ -120,8 +120,8 @@ workflow timeout writes no record.
 - `data-pipeline-logs/runs/`, `data-pipeline-logs/run-summary/`: run records and
   their daily summary (see Run tracking).
 - `byu/backfill/`: one-off backfill of past BYU calendar events (2017 on) by
-  `tools/byu-calendar-backfill.py`; the daily `byu/byu-calendar-events-` files
-  start when the job did.
+  `tools/byu-calendar-backfill.py`. The daily job (`archive/byu-calendar-events.py`)
+  is paused: calendar.byu.edu returns 403 to GitHub's runners.
 - `zillow/`: deduplicated on 2026-11-27, keeping the first copy of each of the
   44 distinct files. `data-pipeline-logs/zillow-dedupe/` maps every removed key
   to the kept copy. Bucket versioning is off, so deletes are permanent: list and
