@@ -220,9 +220,10 @@ jobs:
     workflow: job_1
     frequency: Daily
     timeout: 10
+    secrets: [GIFTFUL_USERNAMES]
     outputs:
       - giftful/giftful-wishlists-
-    description: "Collects every wish on the public [Giftful](https://giftful.com) lists of a set of friends and family (name, price, store, link; not claim status), dumps to S3."
+    description: "Collects every wish on the current and past public [Giftful](https://giftful.com) lists of a set of friends and family (name, price, store, link, whether it's claimed), dumps to S3. The usernames are a secret."
 
   ny-lottery-winning-numbers:
     script: ny-lottery-winning-numbers.py

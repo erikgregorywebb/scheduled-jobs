@@ -190,6 +190,7 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          GIFTFUL_USERNAMES: ${{ secrets.GIFTFUL_USERNAMES }}
         run: python jobs/giftful-wishlists.py
 
       - name: run ny-lottery-winning-numbers
