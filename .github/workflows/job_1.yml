@@ -293,6 +293,15 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python jobs/billboard-hot-100.py
 
+      - name: run clair-job-postings
+        id: clair-job-postings
+        if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',clair-job-postings,') }}
+        timeout-minutes: 10
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: python jobs/clair-job-postings.py
+
       - name: record this run
         if: ${{ always() }}
         timeout-minutes: 3
