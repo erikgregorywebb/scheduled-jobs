@@ -88,7 +88,7 @@ overlap (`concurrency`).
 | job_2 | 4 hours | hourly at :17 | Reddit comments |
 | job_3 | day | 08:29, then every 3h to 23:29 | the jobs ported from R |
 | job_4 | day | 08:43, then every 3h to 23:43 | Pinal County parcels (slow) |
-| job_5 | hour | :11, :31, :51 | weather, Citi Bike, FAA status, Metro-North, Polymarket, subway |
+| job_5 | hour | :11, :31, :51 | weather, Citi Bike, FAA status, Metro-North, Polymarket, subway, Con Ed outages |
 | job_6 | day | 06:23, then every 3h to 21:23 | previous day's weather |
 | job_7 | day | 14:37, then every 2h to 22:37 | Ski Utah snow reports (after resorts post) |
 | job_8 | day | 11:47, then every 3h to 23:47 | freshness check, run summary |

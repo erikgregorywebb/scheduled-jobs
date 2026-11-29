@@ -120,6 +120,15 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python jobs/byu-calendar-events.py
 
+      - name: run westchester-tax-parcels
+        id: westchester-tax-parcels
+        if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',westchester-tax-parcels,') }}
+        timeout-minutes: 10 # ~22 pages of 1,000 parcels, 1 second apart; normally under a minute
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: python jobs/westchester-tax-parcels.py
+
       - name: record this run
         if: ${{ always() }}
         timeout-minutes: 3
