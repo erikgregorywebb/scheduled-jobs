@@ -183,6 +183,16 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python jobs/go-fund-me.py
 
+      - name: run giftful-wishlists
+        id: giftful-wishlists
+        if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',giftful-wishlists,') }}
+        timeout-minutes: 10
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          GIFTFUL_USERNAMES: ${{ secrets.GIFTFUL_USERNAMES }}
+        run: python jobs/giftful-wishlists.py
+
       - name: run ny-lottery-winning-numbers
         id: ny-lottery-winning-numbers
         if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',ny-lottery-winning-numbers,') }}
