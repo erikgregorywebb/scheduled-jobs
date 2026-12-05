@@ -68,7 +68,7 @@ Conventions (see `.github/pull_request_template.md` for the full checklist):
   branch with every secret. With `dry_run` ticked, files go to an Actions
   artifact instead of S3. Without it, it writes real snapshots, the usual way
   to test scripts that need secrets.
-- Scripts needing secrets (PRAW_*, NEWSAPI_KEY, LAST_FM_API_KEY, TMDB_API_KEY,
+- Scripts needing secrets (PRAW_*, NEWSAPI_KEY, TMDB_API_KEY,
   NYC_OPEN_DATA_APP_TOKEN, GIFTFUL_USERNAMES) can only be fully tested on a runner.
 
 ## Schedules
@@ -88,10 +88,14 @@ overlap (`concurrency`).
 | job_2 | 4 hours | hourly at :17 | Reddit comments |
 | job_3 | day | 08:29, then every 3h to 23:29 | the jobs ported from R |
 | job_4 | day | 08:43, then every 3h to 23:43 | Pinal County parcels (slow) |
-| job_5 | hour | :11, :31, :51 | weather, Citi Bike, FAA status, Metro-North, Polymarket, subway, Con Ed outages |
+| job_5 | day | :11, :31, :51 (every hour) | weather, Citi Bike, FAA status, Metro-North, Polymarket, subway, Con Ed outages (hourly until 2026-12-05) |
 | job_6 | day | 06:23, then every 3h to 21:23 | previous day's weather |
 | job_7 | day | 14:37, then every 2h to 22:37 | Ski Utah snow reports (after resorts post) |
 | job_8 | day | 11:47, then every 3h to 23:47 | freshness check, run summary |
+
+job_5 was hourly until 2026-12-05. GitHub started only 1 to 4 of its 72 daily
+attempts, so its jobs are daily until an outside scheduler triggers it
+(`workflow_dispatch`) on time.
 
 Crons sit off the top of the hour, when GitHub's queue is busiest. The
 freshness limits (Hourly 4h, Every 4 Hours 9h, Daily 26h) leave slack.

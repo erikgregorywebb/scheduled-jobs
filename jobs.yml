@@ -58,9 +58,9 @@ workflows:
     timeout: 45
     timeout_note: a run normally takes ~7 minutes
   job_5:
-    description: Hourly jobs.
+    description: Daily snapshots of live feeds (hourly until 2026-12-05; see cron_note).
     cron: '11,31,51 * * * *'
-    cron_note: hourly; tries at :11, :31 and :51, away from the busy top of the hour
+    cron_note: daily (UTC day) since 2026-12-05, because GitHub starts only a few of these scheduled runs a day; still tried at :11, :31 and :51 so the first one to start each day runs the scripts and the rest do nothing
     timeout: 10
   job_6:
     description: Daily weather backfill, after the previous New York day has ended.
@@ -146,16 +146,6 @@ jobs:
       - kworb/artists-
       - kworb/listeners-
     description: "Grabs [kworb](https://kworb.net/) artist, listener, and chart objects, dumps to S3."
-
-  last-fm-history:
-    script: last-fm-history.py
-    workflow: job_1
-    frequency: Daily
-    timeout: 10
-    secrets: [LAST_FM_API_KEY]
-    outputs:
-      - last-fm/last-fm-history-
-    description: "Collects recent listening history from the [Last.fm API](https://www.last.fm/api), dumps to S3."
 
   nyc-311-requests:
     script: nyc-311-requests.py
@@ -478,7 +468,7 @@ jobs:
   open-meteo-weather-hourly:
     script: open-meteo-weather-hourly.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     outputs:
       - weather/hourly/open-meteo-weather-hourly-
@@ -487,7 +477,7 @@ jobs:
   citibike-station-status:
     script: citibike-station-status.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     outputs:
       - citibike/station-status/citibike-station-status-
@@ -496,7 +486,7 @@ jobs:
   faa-airport-status:
     script: faa-airport-status.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     outputs:
       - stem: faa-airport-status/faa-airport-status-
@@ -507,7 +497,7 @@ jobs:
   metro-north-trip-updates:
     script: metro-north-trip-updates.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     outputs:
       - mta/metro-north-trip-updates/metro-north-trip-updates-
@@ -516,7 +506,7 @@ jobs:
   metro-north-service-alerts:
     script: metro-north-service-alerts.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     outputs:
       - stem: mta/metro-north-service-alerts/metro-north-service-alerts-
@@ -527,7 +517,7 @@ jobs:
   polymarket-markets:
     script: polymarket-markets.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     timeout_note: ~60 requests, normally ~30 seconds
     outputs:
@@ -537,7 +527,7 @@ jobs:
   nyc-subway-train-positions:
     script: nyc-subway-train-positions.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     timeout_note: 8 small feeds plus a ~6 MB static zip, normally ~15 seconds
     outputs:
@@ -549,7 +539,7 @@ jobs:
   coned-outages:
     script: coned-outages.py
     workflow: job_5
-    frequency: Hourly
+    frequency: Daily
     timeout: 4
     outputs:
       - coned-outages/coned-outages-
@@ -595,6 +585,9 @@ jobs:
     description: "Summarizes the last week of workflow runs from the records each run writes (data-pipeline-logs/runs/): per workflow and day, how many hours, 4-hour blocks or days got a run, how many completed, attempts, failures and how late scheduled runs started, dumps to S3."
 
 inactive:
+  - script: archive/last-fm-history.py
+    type: Python
+    description: "Collected recent listening history (the last 2,000 scrobbles) from the [Last.fm API](https://www.last.fm/api). Paused 2026-12-05: since 2026-12-01 the API answers its key with 403, and Last.fm now requires a Pro subscription to create and use API keys."
   - script: archive/byu-calendar-events.py
     type: Python
     description: "Snapshotted the next 120 days of events on the [BYU calendar](https://calendar.byu.edu/) from its [Events API](https://calendar.byu.edu/events-api). Paused 2026-11-29 before its first scheduled run: calendar.byu.edu answers GitHub's runners with 403, whatever the User-Agent. Past events from 2017 were backfilled once by `tools/byu-calendar-backfill.py` into `byu/backfill/`."
