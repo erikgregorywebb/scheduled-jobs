@@ -40,6 +40,15 @@ PYTHON_SETUP = """\
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 """
+DISPATCH_INPUTS = """\
+    inputs:
+      scheduled:
+        description: 'Set by the outside scheduler (tools/cronjob_sync.py): skip scripts already done this period, like a scheduled run'
+        type: boolean
+        default: false
+"""
+SCHEDULED_ENV = '          SCHEDULED: ${{ inputs.scheduled }}\n'
+CRON_FIELD = re.compile(r'^(\*|\d+(-\d+)?)(/\d+)?(,(\*|\d+(-\d+)?)(/\d+)?)*$')
 
 
 def load():
@@ -60,7 +69,9 @@ def env_block(secrets, indent):
 
 
 def render_workflow(name, wf, jobs):
-    out = [HEADER, f'# {wf["description"]}\n' if wf.get('description') else '', f'\nname: {name}\n\non:\n  workflow_dispatch:\n  schedule:\n',
+    out = [HEADER, f'# {wf["description"]}\n' if wf.get('description') else '', f'\nname: {name}\n\non:\n  workflow_dispatch:\n',
+           DISPATCH_INPUTS,
+           '  schedule:\n',
            f"    - cron: '{wf['cron']}'{comment(wf.get('cron_note'))}\n\n",
            '# Attempts queue behind a running one rather than overlap, so its record is\n'
            '# saved before the next attempt checks what this period still needs.\n'
@@ -68,12 +79,14 @@ def render_workflow(name, wf, jobs):
            'jobs:\n  build:\n    runs-on: ubuntu-latest\n',
            f'    timeout-minutes: {wf["timeout"]}{comment(wf.get("timeout_note"))}\n    steps:\n\n',
            PYTHON_SETUP, '\n',
-           '      # Scheduled attempts skip scripts that already succeeded this period\n'
-           '      # (see tools/run_log.py); manual runs run everything.\n'
+           '      # Scheduled attempts (GitHub\'s cron or the outside scheduler) skip scripts\n'
+           '      # that already succeeded this period (see tools/run_log.py); manual runs\n'
+           '      # run everything.\n'
            '      - name: check earlier runs this period\n'
            '        id: gate\n'
            '        timeout-minutes: 3\n',
            env_block([], 8),
+           SCHEDULED_ENV,
            '        run: python tools/run_log.py gate\n\n',
            '      # Each script runs in its own step, so one failing or hung script doesn\'t skip\n'
            '      # the rest; the run is still marked failed if any step fails. Each step gets\n'
@@ -89,6 +102,7 @@ def render_workflow(name, wf, jobs):
                '        if: ${{ always() }}\n'
                '        timeout-minutes: 3\n')
     out.append(env_block([], 8))
+    out.append(SCHEDULED_ENV)
     out.append('          STEPS: ${{ toJSON(steps) }}\n'
                '        run: python tools/run_log.py record\n')
     return ''.join(out)
@@ -198,6 +212,12 @@ def validate(m):
     for item in m.get('inactive', []):
         if not (ROOT / item['script']).is_file():
             errors.append(f'inactive: {item["script"]} does not exist')
+    for name, wf in workflows.items():
+        ext = wf.get('external_cron')
+        if ext is not None and (not isinstance(ext, str) or len(ext.split()) != 5
+                                or not all(CRON_FIELD.match(f) for f in ext.split())):
+            errors.append(f'workflows.{name}: external_cron {ext!r} should be a 5-field cron expression '
+                          '(numbers, *, ranges, steps and lists)')
     for name in workflows:
         freqs = {j.get('frequency') for j in m['jobs'].values() if j['workflow'] == name}
         if not freqs:

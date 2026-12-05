@@ -13,6 +13,14 @@
 #                          The first attempt to start runs the scripts; later
 #                          ones skip whatever already succeeded that period
 #                          (tools/run_log.py, which also records every run).
+#   external_cron / external_cron_note
+#                          schedule (UTC) for the outside scheduler, cron-job.org,
+#                          which starts the workflow through GitHub's
+#                          workflow_dispatch API with scheduled=true, on time.
+#                          Kept in sync by tools/cronjob_sync.py (the
+#                          cronjob_sync workflow, on pushes to main). GitHub's
+#                          own cron stays as a backup; whichever starts first
+#                          in a period runs the scripts.
 #   timeout / timeout_note whole-run limit in minutes
 #
 # jobs: one script each, in jobs/, in the order its workflow runs them.
@@ -38,44 +46,60 @@ workflows:
     description: Daily jobs.
     cron: '13 8,11,14,17,20,23 * * *'
     cron_note: daily; tries at 08:13 UTC, then every 3 hours until 23:13
+    external_cron: '13 8,14,20 * * *'
+    external_cron_note: 08:13 UTC, retried at 14:13 and 20:13
     timeout: 60
     timeout_note: a full run normally takes ~2 minutes
   job_2:
     description: Every-4-hours jobs.
     cron: '17 * * * *'
     cron_note: every 4 hours (00-04, 04-08, ... UTC); tries hourly at :17, 4 times per block
+    external_cron: '17 */2 * * *'
+    external_cron_note: at :17 every 2 hours, so twice per 4-hour block
     timeout: 15
     timeout_note: normally under a minute; a hang can't overlap the next run
   job_3:
     description: Daily jobs (ported from R in 2026-11).
     cron: '29 8,11,14,17,20,23 * * *'
     cron_note: daily; tries at 08:29 UTC (after job_1), then every 3 hours until 23:29
+    external_cron: '29 8,14,20 * * *'
+    external_cron_note: 08:29 UTC, retried at 14:29 and 20:29
     timeout: 45
   job_4:
     description: Daily Pinal County parcels scrape, the slowest job.
     cron: '43 8,11,14,17,20,23 * * *'
     cron_note: daily; tries at 08:43 UTC (after job_3), then every 3 hours until 23:43
+    external_cron: '43 8,14,20 * * *'
+    external_cron_note: 08:43 UTC, retried at 14:43 and 20:43
     timeout: 45
     timeout_note: a run normally takes ~7 minutes
   job_5:
     description: Daily snapshots of live feeds (hourly until 2026-12-05; see cron_note).
     cron: '11,31,51 * * * *'
     cron_note: daily (UTC day) since 2026-12-05, because GitHub starts only a few of these scheduled runs a day; still tried at :11, :31 and :51 so the first one to start each day runs the scripts and the rest do nothing
+    external_cron: '11,41 * * * *'
+    external_cron_note: every hour at :11, retried at :41; hourly-ready, so the jobs can go back to Hourly once these runs are reliable
     timeout: 10
   job_6:
     description: Daily weather backfill, after the previous New York day has ended.
     cron: '23 6,9,12,15,18,21 * * *'
     cron_note: daily; tries at 06:23 UTC (1:23/2:23 am Eastern), then every 3 hours until 21:23
+    external_cron: '23 6,12,18 * * *'
+    external_cron_note: 06:23 UTC, retried at 12:23 and 18:23
     timeout: 10
   job_7:
     description: Daily Ski Utah snow reports. Utah resorts post their morning reports between about 5 and 7 am Mountain time, which none of the overnight workflows run after.
     cron: '37 14,16,18,20,22 * * *'
     cron_note: daily; tries at 14:37 UTC (7:37 am MST / 8:37 am MDT), then every 2 hours until 22:37
+    external_cron: '37 14,18,22 * * *'
+    external_cron_note: 14:37 UTC, retried at 18:37 and 22:37
     timeout: 15
   job_8:
     description: Daily freshness check of every job's S3 output, after the overnight daily jobs finish, and a summary of every workflow's runs.
     cron: '47 11,14,17,20,23 * * *'
     cron_note: daily; tries at 11:47 UTC (~3 hours after the overnight dailies), then every 3 hours until 23:47
+    external_cron: '47 11,17,23 * * *'
+    external_cron_note: 11:47 UTC, retried at 17:47 and 23:47
     timeout: 10
 
 jobs:

@@ -13,6 +13,9 @@ silently corrupt them.
   secrets, S3 output stems, README description. **Source of truth.**
 - `tools/run_log.py` — the gate and record steps every scheduled workflow runs
   (see Run tracking).
+- `tools/cronjob_sync.py` — makes cron-job.org's jobs match each workflow's
+  `external_cron` in `jobs.yml` (see Schedules). The `cronjob_sync` workflow
+  runs it on pushes to main that touch `jobs.yml`.
 - `tools/manifest.py` — generates `.github/workflows/job_*.yml`,
   `job_test_python.yml` and the README tables from `jobs.yml`. Run
   `python tools/manifest.py` after editing `jobs.yml`; `--check` validates (CI
@@ -94,8 +97,18 @@ overlap (`concurrency`).
 | job_8 | day | 11:47, then every 3h to 23:47 | freshness check, run summary |
 
 job_5 was hourly until 2026-12-05. GitHub started only 1 to 4 of its 72 daily
-attempts, so its jobs are daily until an outside scheduler triggers it
-(`workflow_dispatch`) on time.
+attempts, so its jobs are daily until the outside scheduler proves reliable.
+
+Outside scheduler: cron-job.org starts each workflow on its `external_cron`
+(UTC, in `jobs.yml`) by POSTing to GitHub's `workflow_dispatch` API with the
+input `scheduled=true`. The gate treats those runs like scheduled ones, and
+they're recorded with event `external`. GitHub's own cron stays as a backup.
+`tools/cronjob_sync.py` owns the cron-job.org jobs titled
+`scheduled-jobs/<workflow>`: change schedules in `jobs.yml`, never in the
+cron-job.org console. It needs the repository secrets `CRON_JOB_ORG_API_KEY`
+and `GH_DISPATCH_TOKEN` (a fine-grained token for this repo with Actions: read
+and write, which cron-job.org stores). Without them it only prints what it
+would set. Locally: `python tools/cronjob_sync.py --dry-run`.
 
 Crons sit off the top of the hour, when GitHub's queue is busiest. The
 freshness limits (Hourly 4h, Every 4 Hours 9h, Daily 26h) leave slack.
@@ -104,7 +117,7 @@ freshness limits (Hourly 4h, Every 4 Hours 9h, Daily 26h) leave slack.
 
 Every run of a scheduled workflow, scheduled or manual, ends with
 `tools/run_log.py record`, which writes one row per script (period, event,
-cron slot, minutes late, outcome: success / failure / cancelled / skipped /
+cron slot, minutes late (event `schedule` or `external`), outcome: success / failure / cancelled / skipped /
 already_done / not_run) to
 `data-pipeline-logs/runs/<workflow>/runs-<workflow>-<ts>.csv`. The gate reads
 these to decide what to skip. `jobs/run-summary.py` (job_8) rolls the last week

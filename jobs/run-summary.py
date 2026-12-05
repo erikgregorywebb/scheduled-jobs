@@ -19,7 +19,8 @@ from run_log import PREFIX, manifest, period_start, read_records, workflow_frequ
 #   periods_complete  periods in which every script succeeded in some run
 #   runs / scheduled_runs / noop_runs   attempts; a no-op found every script done
 #   script_failures   failed steps, and which jobs they were
-#   median_/max_minutes_after_slot      how late scheduled runs started
+#   median_/max_minutes_after_slot      how late scheduled runs started (GitHub's
+#                                       cron or the outside scheduler's)
 # A period with no run at all is one GitHub dropped every attempt for. Days
 # before a workflow's first record are left out. Doesn't fail on gaps: the
 # freshness check does that.
@@ -74,7 +75,7 @@ for workflow in m['workflows']:
             for _, p in d.groupby('period'):
                 if set(p['job']) <= set(p.loc[p['outcome'] == 'success', 'job']):
                     complete += 1
-        sched = d[d['event'] == 'schedule'].drop_duplicates(['run_id', 'run_attempt']) if not d.empty else d
+        sched = d[d['event'].isin(['schedule', 'external'])].drop_duplicates(['run_id', 'run_attempt']) if not d.empty else d
         late = pd.to_numeric(sched['minutes_after_slot'], errors='coerce').dropna() if not d.empty else pd.Series(dtype=float)
         failures = d[d['outcome'] == 'failure'] if not d.empty else d
         rows.append({

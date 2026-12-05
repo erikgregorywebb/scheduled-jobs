@@ -16,8 +16,11 @@ and jobs/run-summary.py rolls those up daily. The generated workflows call:
     python tools/run_log.py record   last step, always: this run's rows (reads the
                                      steps context from $STEPS)
 
-Manual runs (workflow_dispatch) always run every script, and count towards the
-period like any other run. If the bucket can't be read, the gate lets every
+Runs started by the outside scheduler (cron-job.org, see tools/cronjob_sync.py)
+are workflow_dispatch runs with the input scheduled=true. They're treated like
+scheduled runs, and recorded with event `external` and the workflow's
+external_cron. Other manual runs (workflow_dispatch) always run every script,
+and count towards the period like any other run. If the bucket can't be read, the gate lets every
 script run: a duplicate snapshot is better than a missing one.
 """
 import io
@@ -126,15 +129,23 @@ def write_output(**values):
         print(lines, end='')
 
 
+def run_event():
+    """The event to record: `external` for a dispatch from the outside scheduler."""
+    event = os.environ.get('GITHUB_EVENT_NAME', '')
+    if event == 'workflow_dispatch' and os.environ.get('SCHEDULED', '').lower() == 'true':
+        return 'external'
+    return event
+
+
 def gate():
     workflow = os.environ['GITHUB_WORKFLOW']
-    event = os.environ.get('GITHUB_EVENT_NAME', '')
+    event = run_event()
     m = manifest()
     frequency = workflow_frequency(m, workflow)
     now = datetime.now(timezone.utc)
     period = period_label(now, frequency)
     done = []
-    if event == 'schedule':
+    if event in ('schedule', 'external'):
         # a run's key starts with its start time, which is always inside its period
         start = period_start(now, frequency)
         stamp = start.strftime('%Y-%m-%d-%H') if frequency == 'Hourly' else start.strftime('%Y-%m-%d')
@@ -159,7 +170,7 @@ def gate():
 
 def record():
     workflow = os.environ['GITHUB_WORKFLOW']
-    event = os.environ.get('GITHUB_EVENT_NAME', '')
+    event = run_event()
     steps = json.loads(os.environ.get('STEPS') or '{}')
     m = manifest()
     frequency = workflow_frequency(m, workflow)
@@ -176,6 +187,8 @@ def record():
     if event == 'schedule' and event_path and os.path.exists(event_path):
         with open(event_path) as f:
             cron = json.load(f).get('schedule', '') or ''
+    elif event == 'external':
+        cron = m['workflows'][workflow].get('external_cron', '')
     slot = last_slot(cron, started) if cron else None
 
     rows = []

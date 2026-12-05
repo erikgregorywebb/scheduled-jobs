@@ -5,6 +5,11 @@ name: job_2
 
 on:
   workflow_dispatch:
+    inputs:
+      scheduled:
+        description: 'Set by the outside scheduler (tools/cronjob_sync.py): skip scripts already done this period, like a scheduled run'
+        type: boolean
+        default: false
   schedule:
     - cron: '17 * * * *' # every 4 hours (00-04, 04-08, ... UTC); tries hourly at :17, 4 times per block
 
@@ -34,14 +39,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Scheduled attempts skip scripts that already succeeded this period
-      # (see tools/run_log.py); manual runs run everything.
+      # Scheduled attempts (GitHub's cron or the outside scheduler) skip scripts
+      # that already succeeded this period (see tools/run_log.py); manual runs
+      # run everything.
       - name: check earlier runs this period
         id: gate
         timeout-minutes: 3
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SCHEDULED: ${{ inputs.scheduled }}
         run: python tools/run_log.py gate
 
       # Each script runs in its own step, so one failing or hung script doesn't skip
@@ -68,5 +75,6 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SCHEDULED: ${{ inputs.scheduled }}
           STEPS: ${{ toJSON(steps) }}
         run: python tools/run_log.py record
