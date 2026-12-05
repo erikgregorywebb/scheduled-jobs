@@ -1,12 +1,12 @@
 # Generated from jobs.yml by tools/manifest.py. Edit jobs.yml and re-run it; don't edit this file.
-# Hourly jobs.
+# Daily snapshots of live feeds (hourly until 2026-12-05; see cron_note).
 
 name: job_5
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '11,31,51 * * * *' # hourly; tries at :11, :31 and :51, away from the busy top of the hour
+    - cron: '11,31,51 * * * *' # daily (UTC day) since 2026-12-05, because GitHub starts only a few of these scheduled runs a day; still tried at :11, :31 and :51 so the first one to start each day runs the scripts and the rest do nothing
 
 # Attempts queue behind a running one rather than overlap, so its record is
 # saved before the next attempt checks what this period still needs.
