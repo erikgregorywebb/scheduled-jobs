@@ -68,7 +68,7 @@ Conventions (see `.github/pull_request_template.md` for the full checklist):
   branch with every secret. With `dry_run` ticked, files go to an Actions
   artifact instead of S3. Without it, it writes real snapshots, the usual way
   to test scripts that need secrets.
-- Scripts needing secrets (PRAW_*, NEWSAPI_KEY, LAST_FM_API_KEY, TMDB_API_KEY,
+- Scripts needing secrets (PRAW_*, NEWSAPI_KEY, TMDB_API_KEY,
   NYC_OPEN_DATA_APP_TOKEN, GIFTFUL_USERNAMES) can only be fully tested on a runner.
 
 ## Schedules

@@ -6,7 +6,7 @@ on:
   workflow_dispatch: # manual runs only, from the Actions tab
     inputs:
       scripts:
-        description: 'Space-separated scripts in jobs/ to run, e.g. "last-fm-history.py ny-lottery-winning-numbers.py"'
+        description: 'Space-separated scripts in jobs/ to run, e.g. "kworb-scrape.py ny-lottery-winning-numbers.py"'
         required: true
         default: 'wikipedia-daily-metrics.py'
       dry_run:
@@ -39,7 +39,6 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           GIFTFUL_USERNAMES: ${{ secrets.GIFTFUL_USERNAMES }}
-          LAST_FM_API_KEY: ${{ secrets.LAST_FM_API_KEY }}
           NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
           NYC_OPEN_DATA_APP_TOKEN: ${{ secrets.NYC_OPEN_DATA_APP_TOKEN }}
           PRAW_CLIENT_ID: ${{ secrets.PRAW_CLIENT_ID }}

@@ -112,16 +112,6 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python jobs/kworb-scrape.py
 
-      - name: run last-fm-history
-        id: last-fm-history
-        if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',last-fm-history,') }}
-        timeout-minutes: 10
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          LAST_FM_API_KEY: ${{ secrets.LAST_FM_API_KEY }}
-        run: python jobs/last-fm-history.py
-
       - name: run nyc-311-requests
         id: nyc-311-requests
         if: ${{ !cancelled() && !contains(steps.gate.outputs.done, ',nyc-311-requests,') }}

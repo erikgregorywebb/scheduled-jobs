@@ -15,7 +15,6 @@ Scheduled by the GitHub Actions workflow in the Workflow column (see `jobs.yml`)
 | `newsapi-top-headlines.py` | Python | Daily | Collects the top headlines from the day from the [News API](https://newsapi.org/), dumps to S3. | `job_1` |
 | `spotify-podcast-charts.py` | Python | Daily | Collects the Spotify [podcast charts](https://podcastcharts.byspotify.com/), dumps to S3. | `job_1` |
 | `kworb-scrape.py` | Python | Daily | Grabs [kworb](https://kworb.net/) artist, listener, and chart objects, dumps to S3. | `job_1` |
-| `last-fm-history.py` | Python | Daily | Collects recent listening history from the [Last.fm API](https://www.last.fm/api), dumps to S3. | `job_1` |
 | `nyc-311-requests.py` | Python | Daily | Scrapes the 5,000 latest NYC 311 requests, dumps to S3. | `job_1` |
 | `nyc-restaurant-grades.py` | Python | Daily | Snapshots every restaurant in NYC DOHMH's [restaurant inspection results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j) (~31,500) with its current and previous letter grade, score, and inspection dates, so grade changes show up between snapshots, dumps to S3. | `job_1` |
 | `s3-snapshots.py` | Python | Daily | Saves snapshot of all files and directories within S3 bucket, dumps to S3. | `job_1` |
@@ -64,6 +63,7 @@ Not scheduled; kept in `archive/` for reference.
 
 | Name | Type | Description |
 | --- | --- | --- |
+| `archive/last-fm-history.py` | Python | Collected recent listening history (the last 2,000 scrobbles) from the [Last.fm API](https://www.last.fm/api). Paused 2026-12-05: since 2026-12-01 the API answers its key with 403, and Last.fm now requires a Pro subscription to create and use API keys. |
 | `archive/byu-calendar-events.py` | Python | Snapshotted the next 120 days of events on the [BYU calendar](https://calendar.byu.edu/) from its [Events API](https://calendar.byu.edu/events-api). Paused 2026-11-29 before its first scheduled run: calendar.byu.edu answers GitHub's runners with 403, whatever the User-Agent. Past events from 2017 were backfilled once by `tools/byu-calendar-backfill.py` into `byu/backfill/`. |
 | `archive/spotify-playlist-history.py` | Python | Scrapes track list for Spotify's [Rap Cavier](https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd?si=8f0f87a0d4e04e0f) playlist, dumps to S3. |
 | `archive/gila-buttes-parcels.r` | R | Scrapes details for ~280 parcels in the Gila Buttes subdivision in Casa Grande, Arizona, dumps to S3. |

@@ -102,7 +102,7 @@ on:
   workflow_dispatch: # manual runs only, from the Actions tab
     inputs:
       scripts:
-        description: 'Space-separated scripts in jobs/ to run, e.g. "last-fm-history.py ny-lottery-winning-numbers.py"'
+        description: 'Space-separated scripts in jobs/ to run, e.g. "kworb-scrape.py ny-lottery-winning-numbers.py"'
         required: true
         default: 'wikipedia-daily-metrics.py'
       dry_run:

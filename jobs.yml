@@ -147,16 +147,6 @@ jobs:
       - kworb/listeners-
     description: "Grabs [kworb](https://kworb.net/) artist, listener, and chart objects, dumps to S3."
 
-  last-fm-history:
-    script: last-fm-history.py
-    workflow: job_1
-    frequency: Daily
-    timeout: 10
-    secrets: [LAST_FM_API_KEY]
-    outputs:
-      - last-fm/last-fm-history-
-    description: "Collects recent listening history from the [Last.fm API](https://www.last.fm/api), dumps to S3."
-
   nyc-311-requests:
     script: nyc-311-requests.py
     workflow: job_1
@@ -595,6 +585,9 @@ jobs:
     description: "Summarizes the last week of workflow runs from the records each run writes (data-pipeline-logs/runs/): per workflow and day, how many hours, 4-hour blocks or days got a run, how many completed, attempts, failures and how late scheduled runs started, dumps to S3."
 
 inactive:
+  - script: archive/last-fm-history.py
+    type: Python
+    description: "Collected recent listening history (the last 2,000 scrobbles) from the [Last.fm API](https://www.last.fm/api). Paused 2026-12-05: since 2026-12-01 the API answers its key with 403, and Last.fm now requires a Pro subscription to create and use API keys."
   - script: archive/byu-calendar-events.py
     type: Python
     description: "Snapshotted the next 120 days of events on the [BYU calendar](https://calendar.byu.edu/) from its [Events API](https://calendar.byu.edu/events-api). Paused 2026-11-29 before its first scheduled run: calendar.byu.edu answers GitHub's runners with 403, whatever the User-Agent. Past events from 2017 were backfilled once by `tools/byu-calendar-backfill.py` into `byu/backfill/`."

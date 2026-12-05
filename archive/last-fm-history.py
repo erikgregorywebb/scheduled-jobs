@@ -1,3 +1,11 @@
+"""Recent Last.fm listening history for erikgregorywebb (user.getrecenttracks).
+
+Paused 2026-12-05: every run since 2026-12-01 got 403 Forbidden on the first
+request, and Last.fm's API page now says a Pro subscription is needed to create
+and use API keys. To schedule it again, move it back to jobs/ and its entry in
+jobs.yml from `inactive` to `jobs` (workflow job_1, Daily, timeout 10, secrets
+[LAST_FM_API_KEY], stem last-fm/last-fm-history-).
+"""
 # import libraries
 import pandas as pd
 import os
