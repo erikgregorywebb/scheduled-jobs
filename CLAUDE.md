@@ -30,7 +30,8 @@ Use `jobs/common.py`; don't re-implement its pieces:
 
 - `get` / `get_json` / `post` / `request`: timeout plus retries on connection
   errors, timeouts, 5xx and 429 (after 10, 30, 60s by default; `delays=` to
-  change). Any other 4xx raises straight away. `session=` takes a
+  change). Any other 4xx raises straight away. Errors include the start of
+  the response body (an API's error code, a Cloudflare block page). `session=` takes a
   `requests.Session`.
 - `save_csv(df, key)` / `save_bytes(body, key)`: write to S3, or under `out/`
   when `DRY_RUN=1`. CSVs have a header and no index.

@@ -14,6 +14,7 @@ reads from the bucket.
 """
 import hashlib
 import os
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,10 +43,28 @@ TRANSIENT_ERRORS = (
 )
 
 
+def body_snippet(response, limit=300):
+    """The start of a response body as one line of text, for error messages.
+    HTML is reduced to its title and visible text, so a block page reads as
+    e.g. 'Attention Required! | Cloudflare ...' rather than <head> markup."""
+    try:
+        text = response.text
+    except Exception:  # undecodable body
+        return f'<{len(response.content)} bytes>'
+    if re.search(r'<html|<!doctype html', text[:1000], re.I):
+        text = re.sub(r'(?is)<(script|style)\b.*?</\1>', ' ', text)
+        text = re.sub(r'(?s)<[^>]+>', ' ', text)
+    text = ' '.join(text.split())
+    if not text:
+        return '<empty>'
+    return text if len(text) <= limit else text[:limit] + '...'
+
+
 def request(method, url, *, delays=RETRY_DELAYS, timeout=30, session=None, name=None, **kwargs):
     """Send a request, retrying connection errors, timeouts, 5xx and 429 after
     each of `delays` seconds. Any other 4xx raises straight away (retrying a bad
     request won't fix it). Returns the response; raises once retries run out.
+    Error messages include the start of the response body (body_snippet).
     `session` may be a requests.Session; other kwargs go to requests."""
     name = name or url
     sender = session or requests
@@ -56,9 +75,15 @@ def request(method, url, *, delays=RETRY_DELAYS, timeout=30, session=None, name=
             error = f'{type(e).__name__}: {e}'
         else:
             if response.status_code < 500 and response.status_code != 429:
-                response.raise_for_status()
+                try:
+                    response.raise_for_status()
+                except requests.HTTPError as e:
+                    # keep the HTTPError (callers may read e.response), but say
+                    # what the server said: an API's error code, a block page
+                    raise requests.HTTPError(f'{e} | response: {body_snippet(response)}',
+                                             response=response) from None
                 return response
-            error = f'HTTP {response.status_code}'
+            error = f'HTTP {response.status_code} | response: {body_snippet(response)}'
         if attempt == len(delays):
             raise RuntimeError(f'{name} request failed after {attempt + 1} attempts: {error}')
         print(f'{name} attempt {attempt + 1} failed ({error}), retrying in {delays[attempt]}s')
